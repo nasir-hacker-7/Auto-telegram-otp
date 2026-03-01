@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Power OTP Sender</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    background: #0a0a0f;
+    background-image: radial-gradient(ellipse at 20% 50%, #1a0533 0%, transparent 50%),
+                      radial-gradient(ellipse at 80% 20%, #001233 0%, transparent 50%);
+    font-family: 'Exo 2', sans-serif;
+    color: #e0e0ff;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 20px 16px 60px;
+  }
+  .logo {
+    font-family: 'Rajdhani', sans-serif; font-size: 28px; font-weight: 700;
+    letter-spacing: 4px;
+    background: linear-gradient(135deg, #a78bfa, #60a5fa);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 4px; text-align: center;
+  }
+  .subtitle { font-size: 11px; letter-spacing: 3px; color: #6366f1; text-transform: uppercase; margin-bottom: 20px; }
+
+/* Tabs */
+.tabs { display: flex; gap: 8px; margin-bottom: 16px; width: 100%; max-width: 420px; }
+.tab {
+flex: 1; padding: 10px; border-radius: 12px; text-align: center;
+font-family: ‘Rajdhani’, sans-serif; font-size: 14px; font-weight: 700;
+letter-spacing: 1px; cursor: pointer; border: 1px solid rgba(139,92,246,0.3);
+background: rgba(255,255,255,0.03); color: #818cf8; transition: all 0.3s;
+}
+.tab.active { background: linear-gradient(135deg, #7c3aed, #4f46e5); color: white; border-color: transparent; box-shadow: 0 4px 16px rgba(124,58,237,0.4); }
+
+.card {
+width: 100%; max-width: 420px;
+background: rgba(255,255,255,0.04); border: 1px solid rgba(139,92,246,0.25);
+border-radius: 20px; padding: 24px 20px;
+backdrop-filter: blur(20px);
+box-shadow: 0 0 40px rgba(139,92,246,0.1), inset 0 1px 0 rgba(255,255,255,0.08);
+}
+.page { display: none; }
+.page.active { display: block; }
+
+.section-label { font-size: 10px; letter-spacing: 2px; color: #818cf8; text-transform: uppercase; margin-bottom: 8px; font-weight: 600; }
+.auto-row { display: flex; gap: 10px; margin-bottom: 16px; }
+.auto-box {
+flex: 1; background: rgba(99,102,241,0.08); border: 1px solid rgba(99,102,241,0.2);
+border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px;
+}
+.auto-box .lbl { font-size: 9px; letter-spacing: 1.5px; color: #6366f1; text-transform: uppercase; }
+.auto-box .val { font-family: ‘Rajdhani’, sans-serif; font-size: 14px; font-weight: 600; color: #c4b5fd; }
+.country-box {
+background: rgba(99,102,241,0.08); border: 1px solid rgba(99,102,241,0.2);
+border-radius: 12px; padding: 10px 12px; margin-bottom: 14px;
+display: flex; align-items: center; gap: 10px;
+}
+.flag-display { font-size: 26px; }
+.c-lbl { font-size: 9px; letter-spacing: 1.5px; color: #6366f1; text-transform: uppercase; }
+.c-val { font-family: ‘Rajdhani’, sans-serif; font-size: 14px; font-weight: 600; color: #c4b5fd; }
+.divider { height: 1px; background: linear-gradient(to right, transparent, rgba(139,92,246,0.4), transparent); margin: 14px 0; }
+label { display: block; font-size: 10px; letter-spacing: 2px; color: #818cf8; text-transform: uppercase; margin-bottom: 7px; font-weight: 600; }
+input, textarea {
+width: 100%; background: rgba(255,255,255,0.04); border: 1px solid rgba(139,92,246,0.3);
+border-radius: 12px; padding: 12px 14px;
+font-family: ‘Rajdhani’, sans-serif; font-size: 18px; font-weight: 600;
+color: #e0e0ff; letter-spacing: 1px; outline: none; transition: all 0.3s; margin-bottom: 14px;
+}
+textarea { font-size: 14px; letter-spacing: 0; min-height: 90px; resize: vertical; }
+input:focus, textarea:focus { border-color: #8b5cf6; background: rgba(139,92,246,0.08); box-shadow: 0 0 20px rgba(139,92,246,0.15); }
+input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.15); font-size: 14px; letter-spacing: 0; font-weight: 400; }
+
+select {
+width: 100%; background: rgba(255,255,255,0.04); border: 1px solid rgba(139,92,246,0.3);
+border-radius: 12px; padding: 11px 14px; font-family: ‘Exo 2’, sans-serif;
+font-size: 13px; color: #e0e0ff; outline: none; margin-bottom: 14px; cursor: pointer;
+appearance: none; -webkit-appearance: none;
+background-image: url(“data:image/svg+xml,%3Csvg xmlns=‘http://www.w3.org/2000/svg’ width=‘16’ height=‘16’ viewBox=‘0 0 24 24’ fill=‘none’ stroke=’%238b5cf6’ stroke-width=‘2’%3E%3Cpath d=‘M6 9l6 6 6-6’/%3E%3C/svg%3E”);
+background-repeat: no-repeat; background-position: right 12px center; background-size: 16px; transition: all 0.3s;
+}
+select:focus { border-color: #8b5cf6; box-shadow: 0 0 20px rgba(139,92,246,0.15); }
+select option { background: #1a1a2e; color: #e0e0ff; }
+
+.btn {
+width: 100%; padding: 15px; border: none; border-radius: 14px;
+font-family: ‘Rajdhani’, sans-serif; font-size: 17px; font-weight: 700;
+letter-spacing: 3px; cursor: pointer; text-transform: uppercase; transition: all 0.3s;
+background: linear-gradient(135deg, #7c3aed, #4f46e5); color: white;
+box-shadow: 0 4px 24px rgba(124,58,237,0.4); animation: glow 2s infinite;
+}
+@keyframes glow {
+0%,100% { box-shadow: 0 4px 24px rgba(124,58,237,0.4); }
+50% { box-shadow: 0 4px 40px rgba(124,58,237,0.75); }
+}
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; animation: none; }
+.btn-green { background: linear-gradient(135deg, #059669, #0284c7); box-shadow: 0 4px 24px rgba(5,150,105,0.4); }
+
+/* Preview */
+.preview-box { margin-top: 16px; background: #1c2537; border-radius: 14px; overflow: hidden; border: 1px solid rgba(99,102,241,0.2); }
+.preview-header { background: rgba(0,0,0,0.3); padding: 7px 14px; font-size: 9px; letter-spacing: 2px; color: #6366f1; text-transform: uppercase; font-weight: 600; }
+.preview-msg { padding: 12px 14px; font-family: ‘Rajdhani’, sans-serif; font-size: 15px; color: #e0e0ff; font-weight: 500; line-height: 1.5; }
+.preview-otp-btn { margin: 0 14px 10px; padding: 9px; background: rgba(99,102,241,0.15); border-radius: 10px; text-align: center; font-family: ‘Rajdhani’, sans-serif; font-size: 16px; font-weight: 700; color: #a78bfa; letter-spacing: 3px; display: none; }
+.preview-btns { display: flex; gap: 8px; padding: 0 14px 14px; }
+.preview-btn-link { flex: 1; padding: 8px 6px; background: rgba(99,102,241,0.12); border-radius: 10px; text-align: center; font-size: 11px; color: #818cf8; font-family: ‘Exo 2’, sans-serif; font-weight: 600; }
+
+.masked-badge {
+display: inline-block; background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3);
+border-radius: 8px; padding: 4px 10px; font-size: 11px; color: #34d399; margin-bottom: 12px;
+font-weight: 600; letter-spacing: 1px;
+}
+
+.status {
+margin-top: 14px; padding: 11px 16px; border-radius: 10px;
+font-size: 13px; font-weight: 600; text-align: center;
+display: none; letter-spacing: 1px;
+}
+.status.success { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: #34d399; display: block; }
+.status.error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #f87171; display: block; }
+
+.links-row { display: flex; gap: 10px; margin-top: 14px; }
+.link-btn {
+flex: 1; padding: 9px; border-radius: 10px;
+background: rgba(255,255,255,0.04); border: 1px solid rgba(99,102,241,0.2);
+color: #818cf8; font-size: 11px; letter-spacing: 1px;
+text-align: center; text-decoration: none;
+font-family: ‘Exo 2’, sans-serif; font-weight: 600;
+}
+
+/* Notification type badges */
+.notif-types { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.notif-type {
+padding: 7px 14px; border-radius: 20px; font-size: 12px; cursor: pointer;
+border: 1px solid rgba(139,92,246,0.3); color: #818cf8;
+background: rgba(255,255,255,0.03); transition: all 0.2s; font-weight: 600;
+}
+.notif-type.active { background: rgba(124,58,237,0.3); color: #c4b5fd; border-color: #7c3aed; }
+
+.info-box {
+background: rgba(99,102,241,0.06); border: 1px solid rgba(99,102,241,0.15);
+border-radius: 10px; padding: 10px 14px; margin-bottom: 14px;
+font-size: 12px; color: #818cf8; line-height: 1.6;
+}
+</style>
+
+</head>
+<body>
+
+<div class="logo">⚡ POWER OTP</div>
+<div class="subtitle">Auto Telegram Sender</div>
+
+<!-- Tabs -->
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('otp')">📱 OTP Sender</div>
+  <div class="tab" onclick="switchTab('notif')">🔔 Notification</div>
+</div>
+
+<div class="card">
+
+  <!-- ===== OTP TAB ===== -->
+
+  <div class="page active" id="page-otp">
+
+```
+<div class="section-label">Auto Info</div>
+<div class="auto-row">
+  <div class="auto-box">
+    <span class="lbl">📅 Date</span>
+    <span class="val" id="autoDate">--</span>
+  </div>
+  <div class="auto-box">
+    <span class="lbl">⏰ Time</span>
+    <span class="val" id="autoTime">--</span>
+  </div>
+</div>
+
+<div class="section-label">Country</div>
+<select id="countrySelect" onchange="updateCountry()"></select>
+
+<div class="country-box">
+  <div class="flag-display" id="flagDisplay">🇰🇬</div>
+  <div style="flex:1">
+    <div class="c-lbl">Dial Code</div>
+    <div class="c-val" id="countryCode">+996</div>
+  </div>
+  <div style="font-size: 13px; color: #7c3aed; font-weight: 700; font-family: Rajdhani;" id="countryTag">#KY</div>
+</div>
+
+<div class="divider"></div>
+
+<label>📱 Phone Number (Full with country code)</label>
+<input type="tel" id="phoneInput" placeholder="923366413928" maxlength="20" oninput="updatePreview()">
+<div class="masked-badge" id="maskedBadge" style="display:none">🔒 Masked: <span id="maskedShow"></span></div>
+
+<label>🔐 OTP Code</label>
+<input type="text" id="otpInput" placeholder="968086" maxlength="12" oninput="updatePreview()">
+
+<!-- Telegram Preview -->
+<div class="preview-box">
+  <div class="preview-header">📤 Telegram Preview</div>
+  <div class="preview-msg" id="previewMsg">Enter number and OTP above...</div>
+  <div class="preview-otp-btn" id="previewOtpBtn">📋 ---</div>
+  <div class="preview-btns">
+    <div class="preview-btn-link">Main Channel ↗</div>
+    <div class="preview-btn-link">Number Channel ↗</div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<button class="btn" id="sendBtn" onclick="sendOTP()">✈️ SEND TO TELEGRAM</button>
+<div class="status" id="otpStatus"></div>
+
+<div class="links-row">
+  <a href="https://t.me/power_method" class="link-btn" target="_blank">📢 Main Channel</a>
+  <a href="https://t.me/power_method" class="link-btn" target="_blank">🔢 Number Channel</a>
+</div>
+```
+
+  </div>
+
+  <!-- ===== NOTIFICATION TAB ===== -->
+
+  <div class="page" id="page-notif">
+
+```
+<div class="section-label">Notification Type</div>
+<div class="notif-types">
+  <div class="notif-type active" onclick="selectType(this,'🔔 Alert')">🔔 Alert</div>
+  <div class="notif-type" onclick="selectType(this,'⚠️ Warning')">⚠️ Warning</div>
+  <div class="notif-type" onclick="selectType(this,'✅ Success')">✅ Success</div>
+  <div class="notif-type" onclick="selectType(this,'❌ Error')">❌ Error</div>
+  <div class="notif-type" onclick="selectType(this,'📢 Announcement')">📢 Announcement</div>
+  <div class="notif-type" onclick="selectType(this,'🔴 Urgent')">🔴 Urgent</div>
+  <div class="notif-type" onclick="selectType(this,'💬 Message')">💬 Message</div>
+  <div class="notif-type" onclick="selectType(this,'🎯 Custom')">🎯 Custom</div>
+</div>
+
+<label>📝 Title</label>
+<input type="text" id="notifTitle" placeholder="Notification title..." maxlength="100" oninput="updateNotifPreview()">
+
+<label>💬 Message</label>
+<textarea id="notifMsg" placeholder="Apna message likhein..." oninput="updateNotifPreview()"></textarea>
+
+<label>🔗 Link (Optional)</label>
+<input type="url" id="notifLink" placeholder="https://t.me/power_method" oninput="updateNotifPreview()">
+
+<!-- Notification Preview -->
+<div class="preview-box">
+  <div class="preview-header">📤 Notification Preview</div>
+  <div class="preview-msg" id="notifPreview" style="white-space:pre-wrap; font-size:13px; letter-spacing:0;">Fill title and message above...</div>
+</div>
+
+<div class="divider"></div>
+
+<div class="info-box">
+  💡 Notification aapke Telegram group mein send hogi — sabhi members ko dikhai degi.
+</div>
+
+<button class="btn btn-green" id="notifBtn" onclick="sendNotification()">🔔 SEND NOTIFICATION</button>
+<div class="status" id="notifStatus"></div>
+
+<div class="links-row">
+  <a href="https://t.me/power_method" class="link-btn" target="_blank">📢 Main Channel</a>
+  <a href="https://t.me/power_method" class="link-btn" target="_blank">🔢 Number Channel</a>
+</div>
+```
+
+  </div>
+
+</div>
+
+<script>
+const BOT_TOKEN = '8727882995:AAHfPN4mNKhI6fhjZcSIg5zzH-Z50Vjzdzc';
+const CHAT_ID   = '-5135389186';
+const MAIN_CH   = 'https://t.me/power_method';
+const NUM_CH    = 'https://t.me/power_method';
+
+// ===== ALL COUNTRIES =====
+const COUNTRIES = [
+  ["AF","🇦🇫","93","Afghanistan"],["AL","🇦🇱","355","Albania"],["DZ","🇩🇿","213","Algeria"],
+  ["AD","🇦🇩","376","Andorra"],["AO","🇦🇴","244","Angola"],["AG","🇦🇬","1268","Antigua & Barbuda"],
+  ["AR","🇦🇷","54","Argentina"],["AM","🇦🇲","374","Armenia"],["AU","🇦🇺","61","Australia"],
+  ["AT","🇦🇹","43","Austria"],["AZ","🇦🇿","994","Azerbaijan"],["BS","🇧🇸","1242","Bahamas"],
+  ["BH","🇧🇭","973","Bahrain"],["BD","🇧🇩","880","Bangladesh"],["BB","🇧🇧","1246","Barbados"],
+  ["BY","🇧🇾","375","Belarus"],["BE","🇧🇪","32","Belgium"],["BZ","🇧🇿","501","Belize"],
+  ["BJ","🇧🇯","229","Benin"],["BT","🇧🇹","975","Bhutan"],["BO","🇧🇴","591","Bolivia"],
+  ["BA","🇧🇦","387","Bosnia & Herzegovina"],["BW","🇧🇼","267","Botswana"],["BR","🇧🇷","55","Brazil"],
+  ["BN","🇧🇳","673","Brunei"],["BG","🇧🇬","359","Bulgaria"],["BF","🇧🇫","226","Burkina Faso"],
+  ["BI","🇧🇮","257","Burundi"],["CV","🇨🇻","238","Cabo Verde"],["KH","🇰🇭","855","Cambodia"],
+  ["CM","🇨🇲","237","Cameroon"],["CA","🇨🇦","1","Canada"],["CF","🇨🇫","236","Central African Rep."],
+  ["TD","🇹🇩","235","Chad"],["CL","🇨🇱","56","Chile"],["CN","🇨🇳","86","China"],
+  ["CO","🇨🇴","57","Colombia"],["KM","🇰🇲","269","Comoros"],["CG","🇨🇬","242","Congo"],
+  ["CD","🇨🇩","243","Congo (DRC)"],["CR","🇨🇷","506","Costa Rica"],["CI","🇨🇮","225","Côte d'Ivoire"],
+  ["HR","🇭🇷","385","Croatia"],["CU","🇨🇺","53","Cuba"],["CY","🇨🇾","357","Cyprus"],
+  ["CZ","🇨🇿","420","Czech Republic"],["DK","🇩🇰","45","Denmark"],["DJ","🇩🇯","253","Djibouti"],
+  ["DM","🇩🇲","1767","Dominica"],["DO","🇩🇴","1809","Dominican Republic"],["EC","🇪🇨","593","Ecuador"],
+  ["EG","🇪🇬","20","Egypt"],["SV","🇸🇻","503","El Salvador"],["GQ","🇬🇶","240","Equatorial Guinea"],
+  ["ER","🇪🇷","291","Eritrea"],["EE","🇪🇪","372","Estonia"],["SZ","🇸🇿","268","Eswatini"],
+  ["ET","🇪🇹","251","Ethiopia"],["FJ","🇫🇯","679","Fiji"],["FI","🇫🇮","358","Finland"],
+  ["FR","🇫🇷","33","France"],["GA","🇬🇦","241","Gabon"],["GM","🇬🇲","220","Gambia"],
+  ["GE","🇬🇪","995","Georgia"],["DE","🇩🇪","49","Germany"],["GH","🇬🇭","233","Ghana"],
+  ["GR","🇬🇷","30","Greece"],["GD","🇬🇩","1473","Grenada"],["GT","🇬🇹","502","Guatemala"],
+  ["GN","🇬🇳","224","Guinea"],["GW","🇬🇼","245","Guinea-Bissau"],["GY","🇬🇾","592","Guyana"],
+  ["HT","🇭🇹","509","Haiti"],["HN","🇭🇳","504","Honduras"],["HU","🇭🇺","36","Hungary"],
+  ["IS","🇮🇸","354","Iceland"],["IN","🇮🇳","91","India"],["ID","🇮🇩","62","Indonesia"],
+  ["IR","🇮🇷","98","Iran"],["IQ","🇮🇶","964","Iraq"],["IE","🇮🇪","353","Ireland"],
+  ["IL","🇮🇱","972","Israel"],["IT","🇮🇹","39","Italy"],["JM","🇯🇲","1876","Jamaica"],
+  ["JP","🇯🇵","81","Japan"],["JO","🇯🇴","962","Jordan"],["KZ","🇰🇿","7","Kazakhstan"],
+  ["KE","🇰🇪","254","Kenya"],["KI","🇰🇮","686","Kiribati"],["KP","🇰🇵","850","Korea (North)"],
+  ["KR","🇰🇷","82","Korea (South)"],["KW","🇰🇼","965","Kuwait"],["KG","🇰🇬","996","Kyrgyzstan"],
+  ["LA","🇱🇦","856","Laos"],["LV","🇱🇻","371","Latvia"],["LB","🇱🇧","961","Lebanon"],
+  ["LS","🇱🇸","266","Lesotho"],["LR","🇱🇷","231","Liberia"],["LY","🇱🇾","218","Libya"],
+  ["LI","🇱🇮","423","Liechtenstein"],["LT","🇱🇹","370","Lithuania"],["LU","🇱🇺","352","Luxembourg"],
+  ["MG","🇲🇬","261","Madagascar"],["MW","🇲🇼","265","Malawi"],["MY","🇲🇾","60","Malaysia"],
+  ["MV","🇲🇻","960","Maldives"],["ML","🇲🇱","223","Mali"],["MT","🇲🇹","356","Malta"],
+  ["MH","🇲🇭","692","Marshall Islands"],["MR","🇲🇷","222","Mauritania"],["MU","🇲🇺","230","Mauritius"],
+  ["MX","🇲🇽","52","Mexico"],["FM","🇫🇲","691","Micronesia"],["MD","🇲🇩","373","Moldova"],
+  ["MC","🇲🇨","377","Monaco"],["MN","🇲🇳","976","Mongolia"],["ME","🇲🇪","382","Montenegro"],
+  ["MA","🇲🇦","212","Morocco"],["MZ","🇲🇿","258","Mozambique"],["MM","🇲🇲","95","Myanmar"],
+  ["NA","🇳🇦","264","Namibia"],["NR","🇳🇷","674","Nauru"],["NP","🇳🇵","977","Nepal"],
+  ["NL","🇳🇱","31","Netherlands"],["NZ","🇳🇿","64","New Zealand"],["NI","🇳🇮","505","Nicaragua"],
+  ["NE","🇳🇪","227","Niger"],["NG","🇳🇬","234","Nigeria"],["MK","🇲🇰","389","North Macedonia"],
+  ["NO","🇳🇴","47","Norway"],["OM","🇴🇲","968","Oman"],["PK","🇵🇰","92","Pakistan"],
+  ["PW","🇵🇼","680","Palau"],["PA","🇵🇦","507","Panama"],["PG","🇵🇬","675","Papua New Guinea"],
+  ["PY","🇵🇾","595","Paraguay"],["PE","🇵🇪","51","Peru"],["PH","🇵🇭","63","Philippines"],
+  ["PL","🇵🇱","48","Poland"],["PT","🇵🇹","351","Portugal"],["QA","🇶🇦","974","Qatar"],
+  ["RO","🇷🇴","40","Romania"],["RU","🇷🇺","7","Russia"],["RW","🇷🇼","250","Rwanda"],
+  ["KN","🇰🇳","1869","Saint Kitts & Nevis"],["LC","🇱🇨","1758","Saint Lucia"],
+  ["VC","🇻🇨","1784","Saint Vincent"],["WS","🇼🇸","685","Samoa"],["SM","🇸🇲","378","San Marino"],
+  ["ST","🇸🇹","239","São Tomé & Príncipe"],["SA","🇸🇦","966","Saudi Arabia"],
+  ["SN","🇸🇳","221","Senegal"],["RS","🇷🇸","381","Serbia"],["SC","🇸🇨","248","Seychelles"],
+  ["SL","🇸🇱","232","Sierra Leone"],["SG","🇸🇬","65","Singapore"],["SK","🇸🇰","421","Slovakia"],
+  ["SI","🇸🇮","386","Slovenia"],["SB","🇸🇧","677","Solomon Islands"],["SO","🇸🇴","252","Somalia"],
+  ["ZA","🇿🇦","27","South Africa"],["SS","🇸🇸","211","South Sudan"],["ES","🇪🇸","34","Spain"],
+  ["LK","🇱🇰","94","Sri Lanka"],["SD","🇸🇩","249","Sudan"],["SR","🇸🇷","597","Suriname"],
+  ["SE","🇸🇪","46","Sweden"],["CH","🇨🇭","41","Switzerland"],["SY","🇸🇾","963","Syria"],
+  ["TW","🇹🇼","886","Taiwan"],["TJ","🇹🇯","992","Tajikistan"],["TZ","🇹🇿","255","Tanzania"],
+  ["TH","🇹🇭","66","Thailand"],["TL","🇹🇱","670","Timor-Leste"],["TG","🇹🇬","228","Togo"],
+  ["TO","🇹🇴","676","Tonga"],["TT","🇹🇹","1868","Trinidad & Tobago"],["TN","🇹🇳","216","Tunisia"],
+  ["TR","🇹🇷","90","Turkey"],["TM","🇹🇲","993","Turkmenistan"],["TV","🇹🇻","688","Tuvalu"],
+  ["UG","🇺🇬","256","Uganda"],["UA","🇺🇦","380","Ukraine"],["AE","🇦🇪","971","UAE"],
+  ["GB","🇬🇧","44","United Kingdom"],["US","🇺🇸","1","USA"],["UY","🇺🇾","598","Uruguay"],
+  ["UZ","🇺🇿","998","Uzbekistan"],["VU","🇻🇺","678","Vanuatu"],["VE","🇻🇪","58","Venezuela"],
+  ["VN","🇻🇳","84","Vietnam"],["YE","🇾🇪","967","Yemen"],["ZM","🇿🇲","260","Zambia"],
+  ["ZW","🇿🇼","263","Zimbabwe"]
+];
+
+let country = { code: 'KY', flag: '🇰🇬', dial: '996' };
+let notifType = '🔔 Alert';
+
+// Build country dropdown
+(function buildDropdown() {
+  const sel = document.getElementById('countrySelect');
+  COUNTRIES.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c[0] + '|' + c[1] + '|' + c[2];
+    opt.textContent = c[1] + ' ' + c[3] + ' (+' + c[2] + ')';
+    if (c[0] === 'KG') opt.selected = true;
+    sel.appendChild(opt);
+  });
+})();
+
+function pad(n) { return n.toString().padStart(2, '0'); }
+
+function tick() {
+  const now = new Date();
+  document.getElementById('autoDate').textContent =
+    pad(now.getDate()) + '/' + pad(now.getMonth()+1) + '/' + now.getFullYear();
+  document.getElementById('autoTime').textContent =
+    pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+}
+
+function updateCountry() {
+  const p = document.getElementById('countrySelect').value.split('|');
+  country = { code: p[0], flag: p[1], dial: p[2] };
+  document.
